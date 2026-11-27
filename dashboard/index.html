@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly Business Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500&display=swap">
+<style>
+/* Layout: summary line, three KPI cards, two charts side by side, detail table. */
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --fg: #14181f; --muted: #5b6472; --line: #e1e4ea;
+  --accent: #2f6fde; --ok: #1a8a4a; --bad: #c8372d; --grid: #eceef2;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1217; --panel: #171b22; --fg: #e8ebf0; --muted: #9aa3b2; --line: #2a303a;
+    --accent: #6b9cf5; --ok: #4cc27f; --bad: #ef6a5f; --grid: #222832; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1217; --panel: #171b22; --fg: #e8ebf0; --muted: #9aa3b2; --line: #2a303a;
+  --accent: #6b9cf5; --ok: #4cc27f; --bad: #ef6a5f; --grid: #222832; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--font-body); }
+.sd { max-width: 1100px; margin: 0 auto; padding-block: 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+h1 { font-family: var(--font-display); font-weight: 500; font-size: 1.9rem; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 500; margin: 0 0 10px; }
+.sd-take { color: var(--muted); margin: 6px 0 0; }
+.sd-take b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sd-sample { display: inline-block; margin-top: 8px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+.sd-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+.sd-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sd-label { font-size: 12px; color: var(--muted); }
+.sd-big { font-family: var(--font-display); font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+.sd-delta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sd-delta b { font-weight: 600; }
+.up { color: var(--ok); } .down { color: var(--bad); }
+.sd-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.sd-charts > section { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.sd-chart { position: relative; min-height: 240px; }
+.sd-chart svg { display: block; max-width: 100%; }
+.sd-axis text { fill: var(--muted); font-size: 12px; font-family: var(--font-body); }
+.sd-grid line { stroke: var(--grid); }
+.sd-tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0,0,0,.12); border-radius: 6px; padding: 6px 8px; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sd-tip span { color: var(--muted); }
+.sd-tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: 12px; color: var(--muted); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="sd">
+  <header>
+    <h1>Monthly Business Overview</h1>
+    <p class="sd-take">In <b id="t-month">—</b>, revenue was <b id="t-rev">—</b>, <span id="t-dir">—</span> <b id="t-pct">—</b> from the month before.</p>
+    <span class="sd-sample">Sample data</span>
+  </header>
+
+  <div class="sd-cards">
+    <div class="sd-card">
+      <div class="sd-label">Revenue · <span class="latest-month">—</span></div>
+      <div class="sd-big" id="k-revenue">—</div>
+      <div class="sd-delta"><b id="d-revenue">—</b> vs previous month</div>
+    </div>
+    <div class="sd-card">
+      <div class="sd-label">Orders · <span class="latest-month">—</span></div>
+      <div class="sd-big" id="k-orders">—</div>
+      <div class="sd-delta"><b id="d-orders">—</b> vs previous month</div>
+    </div>
+    <div class="sd-card">
+      <div class="sd-label">New customers · <span class="latest-month">—</span></div>
+      <div class="sd-big" id="k-new_customers">—</div>
+      <div class="sd-delta"><b id="d-new_customers">—</b> vs previous month</div>
+    </div>
+  </div>
+
+  <div class="sd-charts">
+    <section><h2>Revenue by month</h2><div class="sd-chart" id="chart-revenue"></div></section>
+    <section><h2>Orders by month</h2><div class="sd-chart" id="chart-orders"></div></section>
+  </div>
+
+  <section>
+    <h2>Monthly detail</h2>
+    <div class="sd-tablewrap">
+      <table>
+        <thead><tr><th>Month</th><th>Revenue</th><th>Orders</th><th>New customers</th></tr></thead>
+        <tbody id="table"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+// Sample data (same as sample_monthly.csv). Inlined so the page works when opened from disk.
+const CSV = `month,revenue,orders,new_customers
+2025-12,84200,1120,310
+2026-01,79500,1060,285
+2026-02,88100,1175,322
+2026-03,92400,1210,338
+2026-04,95800,1248,351
+2026-05,101300,1302,366
+2026-06,98700,1279,349
+2026-07,104900,1341,372
+2026-08,110200,1398,390
+2026-09,108600,1372,381
+2026-10,115400,1440,404
+2026-11,121800,1502,421`;
+
+const parse = d3.utcParse('%Y-%m');
+const fmtMonth = d3.utcFormat('%b %Y');
+const fmtShort = d3.utcFormat('%b');
+const money = (v) => '$' + d3.format('.4~s')(v).replace('k', 'K');
+const moneyFull = d3.format('$,');
+const int = d3.format(',');
+const pct = (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+const reduceMotion = !window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+const rows = d3.csvParse(CSV, (r) => ({
+  month: r.month, date: parse(r.month),
+  revenue: +r.revenue, orders: +r.orders, new_customers: +r.new_customers,
+})).sort((a, b) => a.date - b.date);
+
+// Summary and KPI cards: latest month vs the month before.
+const last = rows[rows.length - 1];
+const prev = rows[rows.length - 2];
+const change = (k) => Math.round(((last[k] - prev[k]) / prev[k]) * 1000) / 10;
+const set = (id, text) => { document.getElementById(id).textContent = text; };
+
+document.querySelectorAll('.latest-month').forEach((el) => { el.textContent = fmtMonth(last.date); });
+set('t-month', fmtMonth(last.date));
+set('t-rev', money(last.revenue));
+const revChange = change('revenue');
+set('t-dir', revChange > 0 ? 'up' : revChange < 0 ? 'down' : 'unchanged,');
+set('t-pct', Math.abs(revChange).toFixed(1) + '%');
+
+[['revenue', money], ['orders', int], ['new_customers', int]].forEach(([k, fmt]) => {
+  set('k-' + k, fmt(last[k]));
+  const c = change(k);
+  const el = document.getElementById('d-' + k);
+  el.textContent = pct(c);
+  el.classList.toggle('up', c > 0);
+  el.classList.toggle('down', c < 0);
+});
+
+// Table, newest first.
+const tbody = document.getElementById('table');
+[...rows].reverse().forEach((r) => {
+  const tr = tbody.insertRow();
+  [fmtMonth(r.date), moneyFull(r.revenue), int(r.orders), int(r.new_customers)]
+    .forEach((t) => { tr.insertCell().textContent = t; });
+});
+
+// Charts.
+const played = {};
+function chart(el, kind, field, fmtAxis, fmtTip, label) {
+  el.replaceChildren();
+  const W = Math.max(el.clientWidth || 320, 240);
+  const H = 240;
+  const color = 'var(--accent)';
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (d) => d[field])]).nice();
+  const yTicks = y.ticks(5);
+
+  const svg = d3.select(el).append('svg')
+    .attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`)
+    .attr('role', 'img')
+    .attr('aria-label', `${label} by month, ${fmtMonth(rows[0].date)} to ${fmtMonth(last.date)}`);
+
+  const probe = svg.append('g').attr('class', 'sd-axis');
+  let ml = 0;
+  yTicks.forEach((t) => { ml = Math.max(ml, probe.append('text').text(fmtAxis(t)).node().getComputedTextLength()); });
+  probe.remove();
+  const m = { l: Math.ceil(ml) + 12, r: 14, t: 10, b: 26 };
+  y.range([H - m.b, m.t]);
+
+  const x = kind === 'bar'
+    ? d3.scaleBand().domain(rows.map((d) => d.month)).range([m.l, W - m.r]).padding(0.28)
+    : d3.scalePoint().domain(rows.map((d) => d.month)).range([m.l, W - m.r]).padding(0.4);
+  const cx = (d) => (kind === 'bar' ? x(d.month) + x.bandwidth() / 2 : x(d.month));
+
+  svg.append('g').attr('class', 'sd-grid').selectAll('line').data(yTicks).join('line')
+    .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (t) => y(t)).attr('y2', (t) => y(t));
+
+  svg.append('g').attr('class', 'sd-axis').attr('transform', `translate(${m.l},0)`)
+    .call(d3.axisLeft(y).tickValues(yTicks).tickFormat(fmtAxis).tickSize(0).tickPadding(8))
+    .call((g) => g.select('.domain').remove());
+
+  const every = Math.max(1, Math.ceil(38 / x.step()));
+  svg.append('g').attr('class', 'sd-axis').attr('transform', `translate(0,${H - m.b})`)
+    .call(d3.axisBottom(x)
+      .tickValues(rows.filter((_, i) => (rows.length - 1 - i) % every === 0).map((d) => d.month))
+      .tickFormat((mo) => fmtShort(parse(mo))).tickSize(0).tickPadding(8))
+    .call((g) => g.select('.domain').style('stroke', 'var(--line)'));
+
+  const animate = !reduceMotion && !played[field];
+  played[field] = true;
+
+  if (kind === 'bar') {
+    const bars = svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (d) => x(d.month)).attr('width', x.bandwidth()).attr('rx', 2).style('fill', color);
+    if (animate) {
+      bars.attr('y', y(0)).attr('height', 0)
+        .transition().duration(600).ease(d3.easeCubicOut).delay((_, i) => i * 25)
+        .attr('y', (d) => y(d[field])).attr('height', (d) => y(0) - y(d[field]));
+    } else {
+      bars.attr('y', (d) => y(d[field])).attr('height', (d) => y(0) - y(d[field]));
+    }
+  } else {
+    svg.append('path').datum(rows)
+      .attr('d', d3.area().x(cx).y0(y(0)).y1((d) => y(d[field])))
+      .style('fill', color).style('fill-opacity', 0.12);
+    svg.append('path').datum(rows)
+      .attr('d', d3.line().x(cx).y((d) => y(d[field])))
+      .style('fill', 'none').style('stroke', color).style('stroke-width', 2);
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', cx).attr('cy', (d) => y(d[field]))
+      .attr('r', (_, i) => (i === rows.length - 1 ? 5 : 2.5)).style('fill', color);
+  }
+
+  const hl = svg.append('line').attr('y1', m.t).attr('y2', H - m.b)
+    .style('stroke', 'var(--muted)').style('stroke-dasharray', '3 3').style('opacity', 0);
+
+  const tip = document.createElement('div');
+  tip.className = 'sd-tip';
+  tip.hidden = true;
+  el.append(tip);
+
+  const show = (px) => {
+    const d = d3.least(rows, (r) => Math.abs(cx(r) - px));
+    const strong = document.createElement('strong');
+    strong.textContent = fmtTip(d[field]);
+    const sub = document.createElement('span');
+    sub.textContent = ' ' + fmtMonth(d.date);
+    tip.replaceChildren(strong, sub);
+    tip.hidden = false;
+    hl.attr('x1', cx(d)).attr('x2', cx(d)).style('opacity', 1);
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.min(Math.max(cx(d) - tw / 2, 0), W - tw) + 'px';
+    tip.style.top = Math.max(y(d[field]) - 40, 0) + 'px';
+  };
+  svg.append('rect')
+    .attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b)
+    .style('fill', 'transparent')
+    .on('pointermove pointerdown', (ev) => show(d3.pointer(ev)[0]))
+    .on('pointerleave', () => { tip.hidden = true; hl.style('opacity', 0); });
+}
+
+const drawAll = () => {
+  chart(document.getElementById('chart-revenue'), 'line', 'revenue', (v) => (v === 0 ? '$0' : money(v)), moneyFull, 'Revenue');
+  chart(document.getElementById('chart-orders'), 'bar', 'orders', (v) => d3.format('~s')(v).replace('k', 'K'), int, 'Orders');
+};
+drawAll();
+let resizeTimer;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawAll, 120); });
+</script>
+</body>
+</html>
